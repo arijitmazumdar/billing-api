@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Billing API Console</title>
+  <link rel="stylesheet" href="/ui/assets/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">Developer console</p>
+      <h1>Billing API</h1>
+      <p>Create test data and inspect persisted records without a frontend toolchain.</p>
+    </div>
+    <a class="api-link" href="/customers">View JSON API</a>
+  </header>
+
+  <main>
+    {{if .Message}}<div class="notice success">{{.Message}}</div>{{end}}
+    {{if .Error}}<div class="notice error">{{.Error}}</div>{{end}}
+
+    <section class="metrics" aria-label="Summary">
+      <article><span>Customers</span><strong>{{len .Customers}}</strong></article>
+      <article><span>Invoices</span><strong>{{len .Invoices}}</strong></article>
+      <article><span>Payments</span><strong>{{len .Payments}}</strong></article>
+      <article><span>Outstanding</span><strong>${{money .Outstanding}}</strong></article>
+    </section>
+
+    <section class="forms">
+      <form method="post" action="/ui/customers">
+        <h2>Create customer</h2>
+        <label>Name<input name="name" required placeholder="Acme Ltd"></label>
+        <label>Email<input type="email" name="email" required placeholder="billing@acme.test"></label>
+        <button type="submit">Create customer</button>
+      </form>
+
+      <form method="post" action="/ui/invoices">
+        <h2>Create invoice</h2>
+        <label>Customer
+          <select name="customerId" required>
+            <option value="">Select customer</option>
+            {{range .Customers}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+          </select>
+        </label>
+        <label>Amount<input type="number" name="amount" min="0.01" step="0.01" required></label>
+        <label>Due date<input type="date" name="dueDate" required></label>
+        <button type="submit">Create invoice</button>
+      </form>
+
+      <form method="post" action="/ui/payments">
+        <h2>Record payment</h2>
+        <label>Invoice
+          <select name="invoiceId" required>
+            <option value="">Select invoice</option>
+            {{range .Invoices}}<option value="{{.ID}}">{{index $.CustomerNames .CustomerID}} — ${{money .Amount}}</option>{{end}}
+          </select>
+        </label>
+        <label>Amount<input type="number" name="amount" min="0.01" step="0.01" required></label>
+        <label>Method
+          <select name="method" required>
+            <option value="card">Card</option>
+            <option value="bank_transfer">Bank transfer</option>
+            <option value="cash">Cash</option>
+          </select>
+        </label>
+        <button type="submit">Record payment</button>
+      </form>
+    </section>
+
+    <section class="records">
+      <h2>Customers</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Email</th><th>ID</th></tr></thead>
+        <tbody>{{range .Customers}}<tr><td>{{.Name}}</td><td>{{.Email}}</td><td><code>{{.ID}}</code></td></tr>{{else}}<tr><td colspan="3">No customers yet.</td></tr>{{end}}</tbody>
+      </table></div>
+    </section>
+
+    <section class="records">
+      <h2>Invoices</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Customer</th><th>Amount</th><th>Paid</th><th>Due</th><th>ID</th></tr></thead>
+        <tbody>{{range .Invoices}}<tr><td>{{index $.CustomerNames .CustomerID}}</td><td>${{money .Amount}}</td><td>${{money (index $.InvoicePaid .ID)}}</td><td>{{.DueDate}}</td><td><code>{{.ID}}</code></td></tr>{{else}}<tr><td colspan="5">No invoices yet.</td></tr>{{end}}</tbody>
+      </table></div>
+    </section>
+
+    <section class="records">
+      <h2>Payments</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Invoice</th><th>Amount</th><th>Method</th><th>ID</th></tr></thead>
+        <tbody>{{range .Payments}}<tr><td><code>{{.InvoiceID}}</code></td><td>${{money .Amount}}</td><td>{{.Method}}</td><td><code>{{.ID}}</code></td></tr>{{else}}<tr><td colspan="4">No payments yet.</td></tr>{{end}}</tbody>
+      </table></div>
+    </section>
+  </main>
+</body>
+</html>

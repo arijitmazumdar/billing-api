@@ -1,0 +1,45 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #17202a;
+  background: #f4f6f8;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, main { width: min(1180px, calc(100% - 32px)); margin-inline: auto; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 42px 0 24px; }
+h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.05em; }
+h2 { margin: 0 0 18px; font-size: 1rem; }
+p { color: #607080; }
+.eyebrow { color: #087e6a; margin: 0 0 6px; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .13em; }
+.api-link { color: #087e6a; font-weight: 700; text-decoration: none; }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+.metrics article, form, .records { background: white; border: 1px solid #dfe5e8; border-radius: 12px; box-shadow: 0 2px 8px rgb(20 35 45 / 4%); }
+.metrics article { padding: 18px; }
+.metrics span { display: block; color: #687985; font-size: .8rem; margin-bottom: 8px; }
+.metrics strong { font-size: 1.6rem; }
+.forms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+form { padding: 20px; }
+label { display: grid; gap: 6px; margin-bottom: 13px; color: #52616c; font-size: .78rem; font-weight: 700; }
+input, select, button { width: 100%; min-height: 42px; border-radius: 7px; font: inherit; }
+input, select { border: 1px solid #ccd5da; padding: 9px 11px; background: white; }
+button { border: 0; padding: 10px 14px; color: white; background: #087e6a; font-weight: 800; cursor: pointer; }
+button:hover { background: #056654; }
+.records { margin-top: 14px; padding: 20px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th { color: #6d7b84; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
+th, td { padding: 11px 8px; border-bottom: 1px solid #edf0f2; }
+td { font-size: .88rem; }
+code { font-size: .75rem; color: #52616c; }
+.notice { padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; font-weight: 700; }
+.success { color: #075f50; background: #dff7ef; }
+.error { color: #9b2c2c; background: #fee8e8; }
+main { padding-bottom: 50px; }
+
+@media (max-width: 800px) {
+  header { align-items: flex-start; gap: 20px; }
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+  .forms { grid-template-columns: 1fr; }
+}
