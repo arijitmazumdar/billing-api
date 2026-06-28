@@ -471,3 +471,138 @@ func TestListPayments(t *testing.T) {
 		}
 	})
 }
+
+func TestCreateCustomer_MalformedJSON(t *testing.T) {
+	r := setupTestRouter()
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("POST", "/customers", bytes.NewBufferString(`{bad json`))
+	req.Header.Set("Content-Type", "application/json")
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected status 400, got %d", w.Code)
+	}
+}
+
+func TestCreateInvoice_MalformedJSON(t *testing.T) {
+	r := setupTestRouter()
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("POST", "/invoices", bytes.NewBufferString(`{bad json`))
+	req.Header.Set("Content-Type", "application/json")
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected status 400, got %d", w.Code)
+	}
+}
+
+func TestProcessPayment_MalformedJSON(t *testing.T) {
+	r := setupTestRouter()
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("POST", "/payments", bytes.NewBufferString(`{bad json`))
+	req.Header.Set("Content-Type", "application/json")
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected status 400, got %d", w.Code)
+	}
+}
+
+func TestCreateInvoice_ZeroAmount(t *testing.T) {
+	r := setupTestRouter()
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("POST", "/invoices", bytes.NewBufferString(`{"customerId": "cust-123", "amount": 0, "dueDate": "2026-12-31"}`))
+	req.Header.Set("Content-Type", "application/json")
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected status 400, got %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "Invoice amount must be greater than zero") {
+		t.Errorf("expected amount error, got %s", w.Body.String())
+	}
+}
+
+func TestListCustomers_Empty(t *testing.T) {
+	r := setupTestRouter()
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("GET", "/customers", nil)
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", w.Code)
+	}
+
+	var customers []models.Customer
+	if err := json.Unmarshal(w.Body.Bytes(), &customers); err != nil {
+		t.Fatalf("failed to unmarshal response: %v", err)
+	}
+	if len(customers) != 0 {
+		t.Errorf("expected 0 customers, got %d", len(customers))
+	}
+}
+
+func TestListInvoices_Empty(t *testing.T) {
+	r := setupTestRouter()
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("GET", "/invoices", nil)
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", w.Code)
+	}
+
+	var invoices []models.Invoice
+	if err := json.Unmarshal(w.Body.Bytes(), &invoices); err != nil {
+		t.Fatalf("failed to unmarshal response: %v", err)
+	}
+	if len(invoices) != 0 {
+		t.Errorf("expected 0 invoices, got %d", len(invoices))
+	}
+}
+
+func TestListPayments_Empty(t *testing.T) {
+	r := setupTestRouter()
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("GET", "/payments", nil)
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", w.Code)
+	}
+
+	var payments []models.Payment
+	if err := json.Unmarshal(w.Body.Bytes(), &payments); err != nil {
+		t.Fatalf("failed to unmarshal response: %v", err)
+	}
+	if len(payments) != 0 {
+		t.Errorf("expected 0 payments, got %d", len(payments))
+	}
+}
+
+func TestProcessPayment_NegativeAmount(t *testing.T) {
+	r := setupTestRouter()
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("POST", "/payments", bytes.NewBufferString(`{"invoiceId": "inv-1", "amount": -5, "method": "cash"}`))
+	req.Header.Set("Content-Type", "application/json")
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected status 400, got %d", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "Payment amount must be greater than zero") {
+		t.Errorf("expected amount error, got %s", w.Body.String())
+	}
+}
+
+func TestCreateCustomer_InvalidJSON(t *testing.T) {
+	r := setupTestRouter()
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("POST", "/customers", bytes.NewBufferString(`not json at all`))
+	req.Header.Set("Content-Type", "application/json")
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected status 400, got %d", w.Code)
+	}
+}
