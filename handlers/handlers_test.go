@@ -11,24 +11,15 @@ import (
 	"billing-api/db"
 	"billing-api/handlers"
 	"billing-api/models"
+	"billing-api/testutil"
 
 	"github.com/gin-gonic/gin"
-	"gorm.io/driver/sqlite"
-	"gorm.io/gorm"
 )
 
-func setupTestRouter() *gin.Engine {
+func setupTestRouter(t *testing.T) *gin.Engine {
+	t.Helper()
 	gin.SetMode(gin.TestMode)
-	var err error
-	db.DB, err = gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-	if err != nil {
-		panic("failed to connect to test database")
-	}
-
-	err = db.DB.AutoMigrate(&models.Customer{}, &models.Invoice{}, &models.Payment{})
-	if err != nil {
-		panic("failed to migrate test database")
-	}
+	testutil.SetupTestDB(t)
 
 	r := gin.Default()
 	r.GET("/customers", handlers.ListCustomers)
@@ -42,7 +33,7 @@ func setupTestRouter() *gin.Engine {
 }
 
 func TestCreateCustomer(t *testing.T) {
-	r := setupTestRouter()
+	r := setupTestRouter(t)
 
 	tests := []struct {
 		name           string
@@ -121,7 +112,7 @@ func TestCreateCustomer(t *testing.T) {
 }
 
 func TestListCustomers(t *testing.T) {
-	r := setupTestRouter()
+	r := setupTestRouter(t)
 
 	// Seed one customer
 	c := models.Customer{ID: "test-uuid", Name: "Bob Jones", Email: "bob@example.com"}
@@ -150,7 +141,7 @@ func TestListCustomers(t *testing.T) {
 }
 
 func TestCreateInvoice(t *testing.T) {
-	r := setupTestRouter()
+	r := setupTestRouter(t)
 
 	// Seed a customer for valid association
 	customer := models.Customer{ID: "cust-123", Name: "Customer 1", Email: "cust1@example.com"}
@@ -246,7 +237,7 @@ func TestCreateInvoice(t *testing.T) {
 }
 
 func TestListInvoices(t *testing.T) {
-	r := setupTestRouter()
+	r := setupTestRouter(t)
 
 	customerA := models.Customer{ID: "cust-a", Name: "Customer A", Email: "a@example.com"}
 	customerB := models.Customer{ID: "cust-b", Name: "Customer B", Email: "b@example.com"}
@@ -302,7 +293,7 @@ func TestListInvoices(t *testing.T) {
 }
 
 func TestProcessPayment(t *testing.T) {
-	r := setupTestRouter()
+	r := setupTestRouter(t)
 
 	// Seed a customer and invoice
 	customer := models.Customer{ID: "cust-123", Name: "Customer 1", Email: "cust1@example.com"}
@@ -415,7 +406,7 @@ func TestProcessPayment(t *testing.T) {
 }
 
 func TestListPayments(t *testing.T) {
-	r := setupTestRouter()
+	r := setupTestRouter(t)
 
 	customer := models.Customer{ID: "cust-1", Name: "Customer 1", Email: "cust1@example.com"}
 	invoiceA := models.Invoice{ID: "inv-a", CustomerID: "cust-1", Amount: 100, DueDate: "2026-12-01"}
