@@ -14,6 +14,20 @@ import (
 	"gorm.io/gorm"
 )
 
+const (
+	maxNameLength   = 200
+	maxEmailLength  = 254
+	maxMethodLength = 50
+	maxAmountValue  = 100_000_000 // reasonable upper limit
+)
+
+var allowedPaymentMethods = map[string]bool{
+	"card":          true,
+	"bank_transfer": true,
+	"cash":          true,
+	"credit_card":   true,
+}
+
 func ListInvoices(c *gin.Context) {
 	var invoices []models.Invoice
 
@@ -67,8 +81,16 @@ func CreateCustomer(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Customer name is required"})
 		return
 	}
+	if len(customer.Name) > maxNameLength {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Customer name exceeds maximum length"})
+		return
+	}
 	if customer.Email == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Customer email is required"})
+		return
+	}
+	if len(customer.Email) > maxEmailLength {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Customer email exceeds maximum length"})
 		return
 	}
 	if _, err := mail.ParseAddress(customer.Email); err != nil {
@@ -99,6 +121,10 @@ func CreateInvoice(c *gin.Context) {
 	}
 	if invoice.Amount <= 0 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invoice amount must be greater than zero"})
+		return
+	}
+	if invoice.Amount > maxAmountValue {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invoice amount exceeds maximum allowed value"})
 		return
 	}
 	if _, err := time.Parse("2006-01-02", invoice.DueDate); err != nil {
@@ -142,8 +168,16 @@ func ProcessPayment(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Payment amount must be greater than zero"})
 		return
 	}
+	if payment.Amount > maxAmountValue {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Payment amount exceeds maximum allowed value"})
+		return
+	}
 	if payment.Method == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Payment method is required"})
+		return
+	}
+	if !allowedPaymentMethods[payment.Method] {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid payment method"})
 		return
 	}
 
