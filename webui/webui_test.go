@@ -9,24 +9,15 @@ import (
 
 	"billing-api/db"
 	"billing-api/models"
+	"billing-api/testutil"
 
 	"github.com/gin-gonic/gin"
-	"gorm.io/driver/sqlite"
-	"gorm.io/gorm"
 )
 
 func setupRouter(t *testing.T) *gin.Engine {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
-
-	var err error
-	db.DB, err = gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := db.DB.AutoMigrate(&models.Customer{}, &models.Invoice{}, &models.Payment{}); err != nil {
-		t.Fatal(err)
-	}
+	testutil.SetupTestDB(t)
 
 	r := gin.New()
 	Register(r)
