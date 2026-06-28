@@ -19,4 +19,3 @@ type Payment struct {
 	Amount    float64 `json:"amount"`
 	Method    string  `json:"method"`
 }
-

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -79,15 +80,18 @@ func showDashboard(c *gin.Context) {
 		}
 	}
 
-	c.Header("Content-Type", "text/html; charset=utf-8")
-	if err := dashboard.ExecuteTemplate(c.Writer, "dashboard.html", data); err != nil {
+	var buf bytes.Buffer
+	if err := dashboard.ExecuteTemplate(&buf, "dashboard.html", data); err != nil {
 		renderError(c, err)
+		return
 	}
+	c.Data(http.StatusOK, "text/html; charset=utf-8", buf.Bytes())
 }
 
 func serveStyles(c *gin.Context) {
 	content, err := assets.ReadFile("static/style.css")
 	if err != nil {
+		log.Printf("serveStyles: failed to read embedded stylesheet: %v", err)
 		c.Status(http.StatusInternalServerError)
 		return
 	}
