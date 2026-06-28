@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -169,5 +170,6 @@ func redirect(c *gin.Context, message, errorMessage string) {
 }
 
 func renderError(c *gin.Context, err error) {
-	c.String(http.StatusInternalServerError, "Developer console error: %v", err)
+	log.Printf("Developer console error: %v", err)
+	c.String(http.StatusInternalServerError, "An internal error occurred")
 }
