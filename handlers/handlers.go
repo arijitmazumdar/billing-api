@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"log"
 	"net/http"
 	"net/mail"
 	"time"
@@ -23,6 +24,7 @@ func ListInvoices(c *gin.Context) {
 	}
 
 	if err := query.Find(&invoices).Error; err != nil {
+		log.Printf("ListInvoices: failed to query invoices: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to list invoices"})
 		return
 	}
@@ -39,6 +41,7 @@ func ListPayments(c *gin.Context) {
 	}
 
 	if err := query.Find(&payments).Error; err != nil {
+		log.Printf("ListPayments: failed to query payments: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to list payments"})
 		return
 	}
@@ -50,6 +53,7 @@ func ListCustomers(c *gin.Context) {
 	var customers []models.Customer
 	result := db.DB.Find(&customers)
 	if result.Error != nil {
+		log.Printf("ListCustomers: failed to query customers: %v", result.Error)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to list customers"})
 		return
 	}
@@ -79,6 +83,7 @@ func CreateCustomer(c *gin.Context) {
 	customer.ID = uuid.New().String()
 	result := db.DB.Create(&customer)
 	if result.Error != nil {
+		log.Printf("CreateCustomer: failed to persist customer: %v", result.Error)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create customer"})
 		return
 	}
@@ -112,6 +117,7 @@ func CreateInvoice(c *gin.Context) {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Customer not found"})
 		} else {
+			log.Printf("CreateInvoice: failed to look up customer %q: %v", invoice.CustomerID, err)
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Database error"})
 		}
 		return
@@ -120,6 +126,7 @@ func CreateInvoice(c *gin.Context) {
 	invoice.ID = uuid.New().String()
 	result := db.DB.Create(&invoice)
 	if result.Error != nil {
+		log.Printf("CreateInvoice: failed to persist invoice: %v", result.Error)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create invoice"})
 		return
 	}
@@ -153,6 +160,7 @@ func ProcessPayment(c *gin.Context) {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Invoice not found"})
 		} else {
+			log.Printf("ProcessPayment: failed to look up invoice %q: %v", payment.InvoiceID, err)
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Database error"})
 		}
 		return
@@ -161,6 +169,7 @@ func ProcessPayment(c *gin.Context) {
 	payment.ID = uuid.New().String()
 	result := db.DB.Create(&payment)
 	if result.Error != nil {
+		log.Printf("ProcessPayment: failed to persist payment: %v", result.Error)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to process payment"})
 		return
 	}

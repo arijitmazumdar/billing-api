@@ -15,11 +15,11 @@ func InitDB() {
 	var err error
 	DB, err = gorm.Open(sqlite.Open("billing.db"), &gorm.Config{})
 	if err != nil {
-		log.Fatal("failed to connect database")
+		log.Fatalf("failed to connect database: %v", err)
 	}
 
 	err = DB.AutoMigrate(&models.Customer{}, &models.Invoice{}, &models.Payment{})
 	if err != nil {
-		log.Fatal("failed to auto migrate database")
+		log.Fatalf("failed to auto migrate database: %v", err)
 	}
 }
